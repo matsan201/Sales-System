@@ -1,7 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using SalesSystem.Application.Interfaces;
+using SalesSystem.Application.Users;
 using SalesSystem.Infrastructure.Persistence;
+using SalesSystem.Infrastructure.Persistence.Repositories;
+using SalesSystem.Infrastructure.Security;
 
 namespace SalesSystem.Infrastructure;
 
@@ -19,6 +23,9 @@ public static class DependencyInjection
             {
                 npgsqlOptions.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName);
             }));
+        services.AddScoped<IPasswordHasher, BcryptPasswordHasher>();
+        services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<UserService>();
 
         return services;
     }
