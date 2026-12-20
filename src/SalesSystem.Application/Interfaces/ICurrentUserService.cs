@@ -5,13 +5,13 @@ namespace SalesSystem.Application.Interfaces;
 
 public interface ICurrentUserService
 {
-    Guid UserId { get; }
+    Guid? UserId { get; }
     string? FullName { get; }
-    string? UserName { get; }
+    string? Username { get; }
     string? RoleName { get; }
     IReadOnlyCollection<string> Permissions { get; }
     bool IsAuthenticated { get; }
-    
+
     void SetUser(Guid userId, string fullName, string username, string roleName, IEnumerable<string> permissions);
     void Clear();
     bool HasPermission(string permissionCode);
