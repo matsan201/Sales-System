@@ -5,6 +5,7 @@ using Avalonia.Markup.Xaml;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using SalesSystem.Application.Auth;
 using SalesSystem.Infrastructure;
 using SalesSystem.Infrastructure.Persistence;
 using SalesSystem.UI.ViewModels;
@@ -50,6 +51,35 @@ public partial class App : Avalonia.Application
                 if (ex.InnerException != null)
                     Console.WriteLine("Detalle: " + ex.InnerException.Message);
             }
+        }
+
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+        {
+            void ShowLogin()
+            {
+                var scope = Services!.CreateScope();
+                var authService = scope.ServiceProvider.GetRequiredService<AuthService>();
+
+                var loginWindow = new LoginWindow();
+                loginWindow.DataContext = new LoginViewModel(authService, () =>
+                {
+                    scope.Dispose();
+
+                    var mainWindow = new MainWindow
+                    {
+                        DataContext = new MainViewModel()
+                    };
+
+                    desktop.MainWindow = mainWindow;
+                    mainWindow.Show();
+                    loginWindow.Close();
+                });
+
+                desktop.MainWindow = loginWindow;
+                loginWindow.Show();
+            }
+
+            ShowLogin();
         }
 
         base.OnFrameworkInitializationCompleted();
