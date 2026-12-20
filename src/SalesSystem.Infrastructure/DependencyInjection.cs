@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using SalesSystem.Application.Interfaces;
+using SalesSystem.Application.Roles;
 using SalesSystem.Application.Users;
 using SalesSystem.Infrastructure.Persistence;
 using SalesSystem.Infrastructure.Persistence.Repositories;
@@ -26,6 +27,8 @@ public static class DependencyInjection
         services.AddScoped<IPasswordHasher, BcryptPasswordHasher>();
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<UserService>();
+        services.AddScoped<IRoleRepository, RoleRepository>();
+        services.AddScoped<RolePermissionService>();
 
         return services;
     }
