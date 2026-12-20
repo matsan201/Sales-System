@@ -13,5 +13,5 @@ public class PermissionCodes
     public const string ActionVoidSale = "ACTION_VOID_SALE";
     public const string ActionApplyDiscount = "ACTION_APPLY_DISCOUNT";
     public const string ActionViewCosts = "ACTION_VIEW_COSTS";
-    public const string ActionCloseCashRegister = "ACTION_CLOSE_CASH_REGISTER"
+    public const string ActionCloseCashRegister = "ACTION_CLOSE_CASH_REGISTER";
 }
