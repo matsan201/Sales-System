@@ -31,6 +31,7 @@ public static class DependencyInjection
         services.AddScoped<IRoleRepository, RoleRepository>();
         services.AddScoped<RolePermissionService>();
         services.AddSingleton<ICurrentUserService, CurrentUserService>();
+        services.AddScoped<PermissionGuard>();
         services.AddScoped<AuthService>();
 
         return services;
