@@ -27,7 +27,6 @@ public partial class MainViewModel : ObservableObject
         _onLogout = onLogout;
     }
 
-    // Título central según tus dos pantallas: "Soy Admin" / "Soy Cajero"
     public string RoleBannerTitle => _currentUser.RoleName == "Administrator"
         ? "Soy Admin"
         : "Soy Cajero";
@@ -35,7 +34,6 @@ public partial class MainViewModel : ObservableObject
     public string CurrentUserDisplay => $"{_currentUser.FullName} (@{_currentUser.Username})";
     public string CurrentRoleDisplay => _currentUser.RoleName ?? "Sin rol";
 
-    // Permisos de MENÚ (controlan visibilidad en el menú lateral)
     public bool CanViewPos => _currentUser.HasPermission(PermissionCodes.MenuPos);
     public bool CanViewProducts => _currentUser.HasPermission(PermissionCodes.MenuProducts);
     public bool CanViewInventory => _currentUser.HasPermission(PermissionCodes.MenuInventory);
@@ -44,13 +42,11 @@ public partial class MainViewModel : ObservableObject
     public bool CanViewUsers => _currentUser.HasPermission(PermissionCodes.MenuUsers);
     public bool CanViewSecurity => _currentUser.HasPermission(PermissionCodes.MenuSecurity);
 
-    // Permiso sensible: COSTOS Y MÁRGENES
     public bool CanViewCosts => _currentUser.HasPermission(PermissionCodes.ActionViewCosts);
 
     [ObservableProperty]
     private string _feedbackMessage = string.Empty;
 
-    // Acción de prueba para demostrar que Application también bloquea
     [RelayCommand]
     private void TryVoidSale()
     {
