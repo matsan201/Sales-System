@@ -1,22 +1,120 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:SalesSystem.UI.ViewModels"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="SalesSystem.UI.Views.MainWindow"
         x:DataType="vm:MainViewModel"
-        Icon="/Assets/avalonia-logo.ico"
-        Title="SalesSystem.UI">
+        Title="EL CHINO — Panel Principal"
+        Width="1024" Height="640"
+        WindowStartupLocation="CenterScreen"
+        Background="#F3F4F6"
+        FontFamily="Inter, sans-serif">
 
-    <Design.DataContext>
-        <!-- This only sets the DataContext for the previewer in an IDE,
-             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
-        <vm:MainViewModel />
-    </Design.DataContext>
+    <Grid RowDefinitions="56,*" ColumnDefinitions="220,*">
 
-    <TextBox Text="{Binding Greeting}"
-             HorizontalAlignment="Center"
-             VerticalAlignment="Center" />
+        <Border Grid.Row="0" Grid.ColumnSpan="2"
+                Background="#111827"
+                Padding="20,0">
+            <Grid ColumnDefinitions="*,Auto,Auto">
+                <TextBlock Grid.Column="0"
+                           Text="EL CHINO"
+                           Foreground="#FFFFFF"
+                           FontSize="18"
+                           FontWeight="Bold"
+                           VerticalAlignment="Center" />
 
+                <TextBlock Grid.Column="1"
+                           Text="{Binding CurrentUserDisplay}"
+                           Foreground="#D1D5DB"
+                           FontSize="13"
+                           Margin="0,0,16,0"
+                           VerticalAlignment="Center" />
+
+                <Button Grid.Column="2"
+                        Content="Cerrar sesión"
+                        Command="{Binding LogoutCommand}"
+                        Background="#374151"
+                        Foreground="#FFFFFF"
+                        CornerRadius="6"
+                        Padding="12,6"
+                        FontSize="12"
+                        VerticalAlignment="Center" />
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="1" Grid.Column="0"
+                Background="#FFFFFF"
+                BorderBrush="#D1D5DB"
+                BorderThickness="0,0,1,0"
+                Padding="16">
+            <StackPanel Spacing="8">
+                <TextBlock Text="MENÚ"
+                           FontSize="11"
+                           FontWeight="Bold"
+                           Foreground="#6B7280"
+                           Margin="0,0,0,6" />
+
+                <Button Content="Punto de Venta" IsVisible="{Binding CanViewPos}" HorizontalAlignment="Stretch" />
+                <Button Content="Productos" IsVisible="{Binding CanViewProducts}" HorizontalAlignment="Stretch" />
+                <Button Content="Inventario" IsVisible="{Binding CanViewInventory}" HorizontalAlignment="Stretch" />
+                <Button Content="Caja" IsVisible="{Binding CanViewCashRegister}" HorizontalAlignment="Stretch" />
+                <Button Content="Reportes" IsVisible="{Binding CanViewReports}" HorizontalAlignment="Stretch" />
+                <Button Content="Usuarios" IsVisible="{Binding CanViewUsers}" HorizontalAlignment="Stretch" />
+                <Button Content="Seguridad / Roles" IsVisible="{Binding CanViewSecurity}" HorizontalAlignment="Stretch" />
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Row="1" Grid.Column="1" Margin="24">
+            <Border Background="#FFFFFF"
+                    BorderBrush="#D1D5DB"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="32"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Width="520">
+                <StackPanel Spacing="20" HorizontalAlignment="Center">
+
+                    <TextBlock Text="{Binding RoleBannerTitle}"
+                               FontSize="32"
+                               FontWeight="Bold"
+                               Foreground="#111827"
+                               HorizontalAlignment="Center" />
+
+                    <Border Background="#F9FAFB"
+                            BorderBrush="#D1D5DB"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Padding="16">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="Ejemplo de producto (Coca-Cola 2.25L)"
+                                       FontWeight="SemiBold"
+                                       Foreground="#111827" />
+                            <TextBlock Text="Precio de venta: $ 3.200" Foreground="#374151" />
+
+                            <StackPanel Spacing="4" IsVisible="{Binding CanViewCosts}">
+                                <TextBlock Text="Precio de costo: $ 2.100" Foreground="#DC2626" FontWeight="SemiBold" />
+                                <TextBlock Text="Margen de ganancia: 52.3%" Foreground="#059669" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Button Content="Probar acción crítica: Anular Venta"
+                            Command="{Binding TryVoidSaleCommand}"
+                            Background="#111827"
+                            Foreground="#FFFFFF"
+                            CornerRadius="6"
+                            Padding="16,10"
+                            HorizontalAlignment="Center" />
+
+                    <TextBlock Text="{Binding FeedbackMessage}"
+                               FontSize="12"
+                               FontWeight="SemiBold"
+                               Foreground="#4B5563"
+                               TextWrapping="Wrap"
+                               HorizontalAlignment="Center" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+    </Grid>
 </Window>

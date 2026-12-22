@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using SalesSystem.Application.Auth;
+using SalesSystem.Application.Interfaces;
 using SalesSystem.Infrastructure;
 using SalesSystem.Infrastructure.Persistence;
 using SalesSystem.UI.ViewModels;
@@ -38,11 +39,14 @@ public partial class App : Avalonia.Application
         using (var scope = Services.CreateScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var passwordHasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
             try
             {
                 db.Database.OpenConnection();
                 Console.WriteLine("Conexión a PostgreSQL exitosa.");
                 db.Database.CloseConnection();
+                
+                DbSeeder.SeedUsersAsync(db, passwordHasher).GetAwaiter().GetResult();
             }
             catch (Exception ex)
             {
@@ -63,12 +67,16 @@ public partial class App : Avalonia.Application
                 var loginWindow = new LoginWindow();
                 loginWindow.DataContext = new LoginViewModel(authService, () =>
                 {
-                    scope.Dispose();
+                    var currentUser = Services!.GetRequiredService<ICurrentUserService>();
+                    var permissionGuard = scope.ServiceProvider.GetRequiredService<PermissionGuard>();
 
-                    var mainWindow = new MainWindow
+                    var mainWindow = new MainWindow();
+                    mainWindow.DataContext = new MainViewModel(currentUser, authService, permissionGuard, () =>
                     {
-                        DataContext = new MainViewModel()
-                    };
+                        scope.Dispose();
+                        ShowLogin();
+                        mainWindow.Close();
+                    });
 
                     desktop.MainWindow = mainWindow;
                     mainWindow.Show();
