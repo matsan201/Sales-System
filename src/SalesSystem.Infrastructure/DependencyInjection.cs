@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using SalesSystem.Application.Auth;
+using SalesSystem.Application.Categories;
 using SalesSystem.Application.Interfaces;
 using SalesSystem.Application.Roles;
 using SalesSystem.Application.Users;
@@ -33,6 +34,8 @@ public static class DependencyInjection
         services.AddSingleton<ICurrentUserService, CurrentUserService>();
         services.AddScoped<PermissionGuard>();
         services.AddScoped<AuthService>();
+        services.AddScoped<ICategoryRepository, CategoryRepository>();
+        services.AddScoped<CategoryService>();
 
         return services;
     }
