@@ -22,6 +22,37 @@ namespace SalesSystem.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("SalesSystem.Domain.Entities.Category", b =>
+                {
+                    b.Property<Guid>("IdCategory")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("IdCategory");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("CreatedAt");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("Description");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true)
+                        .HasColumnName("IsActive");
+
+                    b.HasKey("IdCategory");
+
+                    b.HasIndex("Description")
+                        .IsUnique();
+
+                    b.ToTable("category", (string)null);
+                });
+
             modelBuilder.Entity("SalesSystem.Domain.Entities.Permission", b =>
                 {
                     b.Property<Guid>("Id")
