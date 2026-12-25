@@ -27,10 +27,8 @@ public class CategoryRepository : ICategoryRepository
                  && (!excludeIdCategory.HasValue || c.IdCategory != excludeIdCategory.Value),
             ct);
 
-    public Task<bool> HasProductsAsync(Guid idCategory, CancellationToken ct = default)
-    {
-        return Task.FromResult(false);
-    }
+    public Task<bool> HasProductsAsync(Guid idCategory, CancellationToken ct = default) =>
+        _context.Products.AnyAsync(p => p.CategoryId == idCategory, ct);
 
     public async Task AddAsync(Category category, CancellationToken ct = default)
     {
