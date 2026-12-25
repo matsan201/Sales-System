@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using SalesSystem.Application.Auth;
 using SalesSystem.Application.Categories;
 using SalesSystem.Application.Interfaces;
+using SalesSystem.Application.Products;
 using SalesSystem.Application.Roles;
 using SalesSystem.Application.Users;
 using SalesSystem.Infrastructure.Persistence;
@@ -36,6 +37,8 @@ public static class DependencyInjection
         services.AddScoped<AuthService>();
         services.AddScoped<ICategoryRepository, CategoryRepository>();
         services.AddScoped<CategoryService>();
+        services.AddScoped<IProductRepository, ProductRepository>();
+        services.AddScoped<ProductService>();
 
         return services;
     }
