@@ -48,3 +48,25 @@ public record ProductSearchRequest(
     string? Query = null,      
     Guid? CategoryId = null,
     bool? Status = null);
+    
+    
+public record MassPriceUpdateRequest(
+    Guid CategoryId,
+    decimal Percentage,         
+    decimal? RoundToMultiple = null, 
+    List<Guid>? SelectedProductIds = null);
+
+public record PricePreviewItemDto(
+    Guid IdProduct,
+    string Code,
+    string Name,
+    decimal CurrentSalePrice,
+    decimal NewSalePrice,
+    decimal Difference);
+
+public record MassPriceUpdatePreviewDto(
+    Guid CategoryId,
+    string CategoryDescription,
+    decimal Percentage,
+    decimal? RoundToMultiple,
+    List<PricePreviewItemDto> Items);
