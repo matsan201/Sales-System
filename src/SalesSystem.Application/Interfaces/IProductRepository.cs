@@ -21,4 +21,13 @@ public interface IProductRepository
         Guid? categoryId,
         bool? status,
         CancellationToken ct = default);
+    
+    Task<List<Product>> GetByCategoryAsync(
+        Guid categoryId,
+        IEnumerable<Guid>? selectedProductIds = null,
+        CancellationToken ct = default);
+
+    Task UpdatePricesInTransactionAsync(
+        List<Product> products,
+        CancellationToken ct = default);
 }

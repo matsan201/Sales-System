@@ -179,4 +179,90 @@ public class ProductService
 
         return products.Select(p => MapToDto(p, canViewCosts)).ToList();
     }
+    
+    public async Task<MassPriceUpdatePreviewDto> PreviewMassPriceUpdateAsync(
+        MassPriceUpdateRequest request,
+        CancellationToken ct = default)
+    {
+        _permissionGuard.EnsurePermission(PermissionCodes.MenuProducts);
+
+        if (request.Percentage == 0)
+            throw new InvalidOperationException("Percentage must be different from zero.");
+
+        if (request.RoundToMultiple.HasValue && request.RoundToMultiple.Value <= 0)
+            throw new InvalidOperationException("Rounding multiple must be greater than zero.");
+
+        var category = await _categoryRepository.GetByIdAsync(request.CategoryId, ct)
+            ?? throw new KeyNotFoundException("Category not found.");
+
+        var products = await _productRepository.GetByCategoryAsync(
+            request.CategoryId,
+            request.SelectedProductIds,
+            ct);
+
+        var items = products.Select(p =>
+    {
+        var newPrice = CalculateAdjustedPrice(p.SalePrice, request.Percentage, request.RoundToMultiple);
+        return new PricePreviewItemDto(
+            p.IdProduct,
+            p.Code,
+            p.Name,
+            p.SalePrice,
+            newPrice,
+            newPrice - p.SalePrice);
+    }).ToList();
+
+    return new MassPriceUpdatePreviewDto(
+        category.IdCategory,
+        category.Description,
+        request.Percentage,
+        request.RoundToMultiple,
+        items);
+    }
+
+    public async Task<int> ApplyMassPriceUpdateAsync(
+        MassPriceUpdateRequest request,
+        CancellationToken ct = default)
+    {
+        _permissionGuard.EnsurePermission(PermissionCodes.MenuProducts);
+
+        if (request.Percentage == 0)
+            throw new InvalidOperationException("Percentage must be different from zero.");
+
+        if (request.RoundToMultiple.HasValue && request.RoundToMultiple.Value <= 0)
+            throw new InvalidOperationException("Rounding multiple must be greater than zero.");
+
+        var products = await _productRepository.GetByCategoryAsync(
+            request.CategoryId,
+            request.SelectedProductIds,
+            ct);
+
+        if (products.Count == 0)
+            return 0;
+
+        foreach (var product in products)
+        {
+            var newPrice = CalculateAdjustedPrice(product.SalePrice, request.Percentage, request.RoundToMultiple);
+            if (newPrice < 0)
+                throw new InvalidOperationException($"New sale price cannot be negative for product '{product.Name}'.");
+
+            product.CalculateMarginFromSalePrice(product.PurchasePrice, newPrice);
+        }
+
+        await _productRepository.UpdatePricesInTransactionAsync(products, ct);
+        return products.Count;
+    }
+
+    private static decimal CalculateAdjustedPrice(decimal currentPrice, decimal percentage, decimal? roundToMultiple)
+    {
+        var adjusted = currentPrice * (1 + (percentage / 100m));
+
+        if (roundToMultiple.HasValue)
+        {
+            var multiple = roundToMultiple.Value;
+            adjusted = Math.Round(adjusted / multiple, 0, MidpointRounding.AwayFromZero) * multiple;
+        } 
+
+        return decimal.Round(adjusted, 2);
+    }
 }
