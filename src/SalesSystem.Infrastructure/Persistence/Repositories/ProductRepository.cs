@@ -51,4 +51,34 @@ public class ProductRepository : IProductRepository
         _context.Products.Remove(product);
         await _context.SaveChangesAsync(ct);
     }
+    
+    public async Task<List<Product>> SearchAsync(
+        string? query,
+        Guid? categoryId,
+        bool? status,
+        CancellationToken ct = default)
+    {
+        var q = _context.Products
+            .AsNoTracking()
+            .Include(p => p.Category)
+            .AsQueryable();
+
+        if (categoryId.HasValue)
+            q = q.Where(p => p.CategoryId == categoryId.Value);
+
+        if (status.HasValue)
+            q = q.Where(p => p.Status == status.Value);
+
+        if (!string.IsNullOrWhiteSpace(query))
+        {
+            var term = query.Trim();
+            var termLower = term.ToLower();
+            
+            q = q.Where(p => p.Code == term || p.Name.ToLower().Contains(termLower));
+        }
+
+        return await q
+            .OrderBy(p => p.Name)
+            .ToListAsync(ct);
+    }
 }
