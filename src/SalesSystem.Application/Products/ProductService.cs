@@ -166,4 +166,17 @@ public class ProductService
         p.SalePrice,
         p.Status,
         p.RegistrationDate);
+    
+    public async Task<List<ProductDto>> SearchAsync(ProductSearchRequest request, CancellationToken ct = default)
+    {
+        
+        var canViewCosts = _currentUser.HasPermission(PermissionCodes.ActionViewCosts);
+        var products = await _productRepository.SearchAsync(
+            request.Query?.Trim(),
+            request.CategoryId,
+            request.Status,
+            ct);
+
+        return products.Select(p => MapToDto(p, canViewCosts)).ToList();
+    }
 }

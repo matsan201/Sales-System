@@ -43,3 +43,8 @@ public record UpdateProductRequest(
     decimal PurchasePrice,
     decimal? ProfitMargin,
     decimal? SalePrice);
+    
+public record ProductSearchRequest(
+    string? Query = null,      
+    Guid? CategoryId = null,
+    bool? Status = null);

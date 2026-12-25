@@ -16,4 +16,9 @@ public interface IProductRepository
     Task AddAsync(Product product, CancellationToken ct = default);
     Task UpdateAsync(Product product, CancellationToken ct = default);
     Task DeleteAsync(Product product, CancellationToken ct = default);
+    Task<List<Product>> SearchAsync(
+        string? query,
+        Guid? categoryId,
+        bool? status,
+        CancellationToken ct = default);
 }
