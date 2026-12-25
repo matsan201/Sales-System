@@ -81,4 +81,42 @@ public class ProductRepository : IProductRepository
             .OrderBy(p => p.Name)
             .ToListAsync(ct);
     }
+    
+    public async Task<List<Product>> GetByCategoryAsync(
+        Guid categoryId,
+        IEnumerable<Guid>? selectedProductIds = null,
+        CancellationToken ct = default)
+    {
+        var query = _context.Products
+            .Where(p => p.CategoryId == categoryId && p.Status);
+
+        if (selectedProductIds != null)
+        {
+            var ids = selectedProductIds.Distinct().ToList();
+            if (ids.Count > 0)
+                query = query.Where(p => ids.Contains(p.IdProduct));
+        }
+
+        return await query
+            .OrderBy(p => p.Name)
+            .ToListAsync(ct);
+    }
+
+    public async Task UpdatePricesInTransactionAsync(
+        List<Product> products,
+        CancellationToken ct = default)
+    {
+        await using var transaction = await _context.Database.BeginTransactionAsync(ct);
+        try
+        {
+            _context.Products.UpdateRange(products);
+            await _context.SaveChangesAsync(ct);
+            await transaction.CommitAsync(ct);
+        }
+        catch
+        {
+            await transaction.RollbackAsync(ct);
+            throw;
+        }
+    }
 }
