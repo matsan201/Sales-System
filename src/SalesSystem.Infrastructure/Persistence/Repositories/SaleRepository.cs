@@ -62,4 +62,25 @@ public class SaleRepository : ISaleRepository
         _context.Sales.Update(sale);
         await _context.SaveChangesAsync(ct);
     }
+    
+    public async Task CompleteSaleInTransactionAsync(
+        Sale sale,
+        List<Product> productsToUpdate,
+        CancellationToken ct = default)
+    {
+        await using var transaction = await _context.Database.BeginTransactionAsync(ct);
+        try
+        {
+            await _context.Sales.AddAsync(sale, ct);
+            _context.Products.UpdateRange(productsToUpdate);
+
+            await _context.SaveChangesAsync(ct);
+            await transaction.CommitAsync(ct);
+        }
+        catch
+        {
+            await transaction.RollbackAsync(ct);
+            throw;
+        }
+    }
 }
