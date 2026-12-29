@@ -11,6 +11,7 @@
 
     <Grid RowDefinitions="56,*" ColumnDefinitions="220,*">
 
+        <!-- Header -->
         <Border Grid.Row="0" Grid.ColumnSpan="2"
                 Background="#111827"
                 Padding="20,0">
@@ -41,6 +42,7 @@
             </Grid>
         </Border>
 
+        <!-- Sidebar -->
         <Border Grid.Row="1" Grid.Column="0"
                 Background="#FFFFFF"
                 BorderBrush="#D1D5DB"
@@ -63,58 +65,8 @@
             </StackPanel>
         </Border>
 
-        <Grid Grid.Row="1" Grid.Column="1" Margin="24">
-            <Border Background="#FFFFFF"
-                    BorderBrush="#D1D5DB"
-                    BorderThickness="1"
-                    CornerRadius="8"
-                    Padding="32"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center"
-                    Width="520">
-                <StackPanel Spacing="20" HorizontalAlignment="Center">
-
-                    <TextBlock Text="{Binding RoleBannerTitle}"
-                               FontSize="32"
-                               FontWeight="Bold"
-                               Foreground="#111827"
-                               HorizontalAlignment="Center" />
-
-                    <Border Background="#F9FAFB"
-                            BorderBrush="#D1D5DB"
-                            BorderThickness="1"
-                            CornerRadius="6"
-                            Padding="16">
-                        <StackPanel Spacing="6">
-                            <TextBlock Text="Ejemplo de producto (Coca-Cola 2.25L)"
-                                       FontWeight="SemiBold"
-                                       Foreground="#111827" />
-                            <TextBlock Text="Precio de venta: $ 3.200" Foreground="#374151" />
-
-                            <StackPanel Spacing="4" IsVisible="{Binding CanViewCosts}">
-                                <TextBlock Text="Precio de costo: $ 2.100" Foreground="#DC2626" FontWeight="SemiBold" />
-                                <TextBlock Text="Margen de ganancia: 52.3%" Foreground="#059669" FontWeight="SemiBold" />
-                            </StackPanel>
-                        </StackPanel>
-                    </Border>
-
-                    <Button Content="Probar acción crítica: Anular Venta"
-                            Command="{Binding TryVoidSaleCommand}"
-                            Background="#111827"
-                            Foreground="#FFFFFF"
-                            CornerRadius="6"
-                            Padding="16,10"
-                            HorizontalAlignment="Center" />
-
-                    <TextBlock Text="{Binding FeedbackMessage}"
-                               FontSize="12"
-                               FontWeight="SemiBold"
-                               Foreground="#4B5563"
-                               TextWrapping="Wrap"
-                               HorizontalAlignment="Center" />
-                </StackPanel>
-            </Border>
-        </Grid>
+        <ContentControl Grid.Row="1" Grid.Column="1"
+                        Content="{Binding CurrentPage}" />
 
     </Grid>
 </Window>

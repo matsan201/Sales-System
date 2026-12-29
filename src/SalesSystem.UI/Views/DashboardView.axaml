@@ -1,0 +1,154 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SalesSystem.UI.ViewModels"
+             x:Class="SalesSystem.UI.Views.DashboardView"
+             x:DataType="vm:DashboardViewModel"
+             Background="#F3F4F6">
+
+    <Grid RowDefinitions="Auto,Auto,*" Margin="24">
+
+        <!-- 1. Encabezado -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,20">
+            <StackPanel Grid.Column="0" Spacing="2">
+                <TextBlock Text="Panel de Control — Turno Activo"
+                           FontSize="20"
+                           FontWeight="Bold"
+                           Foreground="#111827" />
+                <TextBlock Text="Vista filtrada dinámicamente según permisos RBAC"
+                           FontSize="13"
+                           Foreground="#4B5563" />
+            </StackPanel>
+
+            <Border Grid.Column="1"
+                    Background="#FFFFFF"
+                    BorderBrush="#D1D5DB"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    Padding="4"
+                    VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                    <Button Content="Admin View"
+                            Background="#111827"
+                            Foreground="#FFFFFF"
+                            CornerRadius="4"
+                            Padding="12,6"
+                            FontSize="12" />
+                    <Button Content="Cajero View"
+                            Background="Transparent"
+                            Foreground="#111827"
+                            CornerRadius="4"
+                            Padding="12,6"
+                            FontSize="12" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <Grid Grid.Row="1" ColumnDefinitions="*,*,*,*" Margin="0,0,0,20">
+            <Border Grid.Column="0" Margin="0,0,8,0" Background="#FFFFFF" BorderBrush="#D1D5DB" BorderThickness="1" CornerRadius="8" Padding="20">
+                <StackPanel Spacing="6">
+                    <TextBlock Text="Ventas del día" FontSize="12" FontWeight="SemiBold" Foreground="#4B5563" />
+                    <TextBlock Text="$482.500" FontFamily="Source Code Pro, monospace" FontSize="26" FontWeight="Bold" Foreground="#111827" />
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="1" Margin="8,0,8,0" Background="#FFFFFF" BorderBrush="#D1D5DB" BorderThickness="1" CornerRadius="8" Padding="20">
+                <StackPanel Spacing="6">
+                    <TextBlock Text="Ticket promedio" FontSize="12" FontWeight="SemiBold" Foreground="#4B5563" />
+                    <TextBlock Text="$8.450" FontFamily="Source Code Pro, monospace" FontSize="26" FontWeight="Bold" Foreground="#111827" />
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="2" Margin="8,0,8,0" Background="#FFFFFF" BorderBrush="#D1D5DB" BorderThickness="1" CornerRadius="8" Padding="20">
+                <StackPanel Spacing="6">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Grid.Column="0" Text="Stock bajo mín." FontSize="12" FontWeight="SemiBold" Foreground="#4B5563" />
+                        <Ellipse Grid.Column="1" Width="8" Height="8" Fill="#9C6407" />
+                    </Grid>
+                    <TextBlock Text="12 ítems" FontSize="26" FontWeight="Bold" Foreground="#B45309" />
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="3" Margin="8,0,0,0" Background="#FFFFFF" BorderBrush="#D1D5DB" BorderThickness="1" CornerRadius="8" Padding="20">
+                <StackPanel Spacing="6">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Grid.Column="0" Text="Estado de caja" FontSize="12" FontWeight="SemiBold" Foreground="#4B5563" />
+                        <Ellipse Grid.Column="1" Width="8" Height="8" Fill="#10B981" />
+                    </Grid>
+                    <TextBlock Text="ABIERTA" FontSize="26" FontWeight="Bold" Foreground="#047857" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <Grid Grid.Row="2" ColumnDefinitions="2*,1*">
+
+            <Border Grid.Column="0" Margin="0,0,8,0" Background="#FFFFFF" BorderBrush="#D1D5DB" BorderThickness="1" CornerRadius="8" Padding="20">
+                <Grid RowDefinitions="Auto,*">
+                    <Border Grid.Row="0" Margin="0,0,0,16" BorderBrush="#D1D5DB" BorderThickness="0,0,0,1" Padding="0,0,0,10">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Text="Accesos Rápidos" FontSize="15" FontWeight="Bold" Foreground="#111827" />
+                            <TextBlock Grid.Column="1" Text="Atajos de teclado" FontFamily="Source Code Pro, monospace" FontSize="12" Foreground="#4B5563" />
+                        </Grid>
+                    </Border>
+
+                    <Grid Grid.Row="1" ColumnDefinitions="*,*,*">
+                        <Button Grid.Column="0" Margin="0,0,6,0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                Background="#F9FAFB" BorderBrush="#D1D5DB" BorderThickness="1" CornerRadius="8"
+                                HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
+                            <StackPanel Spacing="8" HorizontalAlignment="Center">
+                                <TextBlock Text="[F2]" FontFamily="Source Code Pro, monospace" FontWeight="Bold" Foreground="#111827" HorizontalAlignment="Center" />
+                                <TextBlock Text="Nueva Venta" FontWeight="SemiBold" Foreground="#111827" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Grid.Column="1" Margin="6,0,6,0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                Background="#F9FAFB" BorderBrush="#D1D5DB" BorderThickness="1" CornerRadius="8"
+                                HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
+                            <StackPanel Spacing="8" HorizontalAlignment="Center">
+                                <TextBlock Text="[F5]" FontFamily="Source Code Pro, monospace" FontWeight="Bold" Foreground="#111827" HorizontalAlignment="Center" />
+                                <TextBlock Text="Catálogo" FontWeight="SemiBold" Foreground="#111827" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Grid.Column="2" Margin="6,0,0,0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                                Background="#F9FAFB" BorderBrush="#D1D5DB" BorderThickness="1" CornerRadius="8"
+                                HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
+                            <StackPanel Spacing="8" HorizontalAlignment="Center">
+                                <TextBlock Text="[F7]" FontFamily="Source Code Pro, monospace" FontWeight="Bold" Foreground="#111827" HorizontalAlignment="Center" />
+                                <TextBlock Text="Arqueo" FontWeight="SemiBold" Foreground="#111827" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="1" Margin="8,0,0,0" Background="#FFFFFF" BorderBrush="#D1D5DB" BorderThickness="1" CornerRadius="8" Padding="20">
+                <StackPanel Spacing="12">
+                    <Border BorderBrush="#D1D5DB" BorderThickness="0,0,0,1" Padding="0,0,0,10">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Text="Alertas" FontSize="15" FontWeight="Bold" Foreground="#111827" />
+                            <TextBlock Grid.Column="1" Text="3" FontFamily="Source Code Pro, monospace" FontSize="12" Foreground="#4B5563" />
+                        </Grid>
+                    </Border>
+
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Grid.Column="0" Text="• Coca-Cola 2.25L (3 un.)" FontSize="13" Foreground="#111827" />
+                        <TextBlock Grid.Column="1" Text="Stock bajo" FontSize="12" Foreground="#B45309" FontWeight="Medium" />
+                    </Grid>
+                    <Separator Background="#E5E7EB" Height="1" />
+
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Grid.Column="0" Text="• Leche Entera 1L (5 un.)" FontSize="13" Foreground="#111827" />
+                        <TextBlock Grid.Column="1" Text="Stock bajo" FontSize="12" Foreground="#B45309" FontWeight="Medium" />
+                    </Grid>
+                    <Separator Background="#E5E7EB" Height="1" />
+
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Grid.Column="0" Text="✓ Backup automático OK" FontSize="13" Foreground="#111827" />
+                        <TextBlock Grid.Column="1" Text="Activo" FontSize="12" Foreground="#047857" FontWeight="Medium" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+        </Grid>
+    </Grid>
+</UserControl>
