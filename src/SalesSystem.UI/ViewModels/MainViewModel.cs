@@ -46,6 +46,9 @@ public partial class MainViewModel : ObservableObject
 
     [ObservableProperty]
     private string _feedbackMessage = string.Empty;
+    
+    [ObservableProperty]
+    private ObservableObject? _currentPage;
 
     [RelayCommand]
     private void TryVoidSale()
