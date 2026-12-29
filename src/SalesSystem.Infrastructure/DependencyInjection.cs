@@ -43,7 +43,8 @@ public static class DependencyInjection
         services.AddScoped<ISaleRepository, SaleRepository>();
         services.AddSingleton(new BarcodeParserOptions());
         services.AddScoped<BarcodeParserService>();
-
+        services.AddScoped<SaleService>();
+        
         return services;
     }
 }

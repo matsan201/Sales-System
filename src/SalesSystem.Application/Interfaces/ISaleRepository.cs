@@ -15,4 +15,5 @@ public interface ISaleRepository
     Task<string> GenerateNextTicketNumberAsync(CancellationToken cancellationToken = default);
     Task AddAsync(Sale sale, CancellationToken cancellationToken = default);
     Task UpdateAsync(Sale sale, CancellationToken cancellationToken = default);
+    Task CompleteSaleInTransactionAsync(Sale sale, List<Product> productsToUpdate, CancellationToken cancellationToken = default);
 }
