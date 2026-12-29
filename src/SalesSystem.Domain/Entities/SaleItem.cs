@@ -17,7 +17,7 @@ public class SaleItem
     public decimal Quantity { get; set; }
     public decimal UnitPrice { get; set; }
     public decimal PurchasePrice { get; set; }
-    public decimal SubTotal { get; set; }
+    public decimal Subtotal { get; set; }
     
     public bool IsVoided { get; set; }
     public string? VoidReason { get; set; }

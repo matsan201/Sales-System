@@ -14,7 +14,7 @@ public class Sale
     
     public Guid? CustomerId { get; set; }
 
-    public decimal SubTotal { get; set; }
+    public decimal Subtotal { get; set; }
     public decimal DiscountPercentage { get; set; }
     public decimal SurchargePercentage { get; set; }
     public decimal DiscountAmount { get; set; }
