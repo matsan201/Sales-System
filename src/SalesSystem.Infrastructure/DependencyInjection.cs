@@ -6,6 +6,7 @@ using SalesSystem.Application.Categories;
 using SalesSystem.Application.Interfaces;
 using SalesSystem.Application.Products;
 using SalesSystem.Application.Roles;
+using SalesSystem.Application.Sales;
 using SalesSystem.Application.Users;
 using SalesSystem.Infrastructure.Persistence;
 using SalesSystem.Infrastructure.Persistence.Repositories;
@@ -40,6 +41,8 @@ public static class DependencyInjection
         services.AddScoped<IProductRepository, ProductRepository>();
         services.AddScoped<ProductService>();
         services.AddScoped<ISaleRepository, SaleRepository>();
+        services.AddSingleton(new BarcodeParserOptions());
+        services.AddScoped<BarcodeParserService>();
 
         return services;
     }
