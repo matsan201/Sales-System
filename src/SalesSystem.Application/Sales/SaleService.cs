@@ -175,4 +175,112 @@ public class SaleService
             sale.Payments.Select(p => new SalePaymentResultDto(
                 p.PaymentMethod, p.Amount, p.AmountReceived)).ToList());
     }
+    
+    public async Task VoidSaleItemAsync(VoidSaleItemRequest request, CancellationToken ct = default)
+    {
+        _permissionGuard.EnsurePermission(PermissionCodes.ActionVoidSale);
+
+        if (!_currentUser.IsAuthenticated || !_currentUser.UserId.HasValue)
+            throw new InvalidOperationException("An authenticated user is required.");
+
+        if (string.IsNullOrWhiteSpace(request.VoidReason))
+            throw new InvalidOperationException("A void reason is required.");
+
+        var sale = await _saleRepository.GetByIdWithDetailsAsync(request.SaleId, ct)
+            ?? throw new KeyNotFoundException("Sale not found.");
+
+        if (sale.Status == SaleStatus.Voided)
+            throw new InvalidOperationException("Cannot void an item from an already voided sale.");
+
+        var item = sale.Items.FirstOrDefault(i => i.IdSaleItem == request.SaleItemId)
+            ?? throw new KeyNotFoundException("Sale item not found.");
+
+        if (item.IsVoided)
+            throw new InvalidOperationException("This item is already voided.");
+
+        var productsToUpdate = new List<Product>();
+
+        if (sale.Status == SaleStatus.Completed)
+        {
+            var product = await _productRepository.GetByIdAsync(item.ProductId, ct)
+                ?? throw new KeyNotFoundException($"Product '{item.ProductId}' was not found.");
+
+            product.Stock = decimal.Round(product.Stock + item.Quantity, 3);
+            productsToUpdate.Add(product);
+        }
+
+        item.IsVoided = true;
+        item.VoidReason = request.VoidReason.Trim();
+        item.VoidedAt = DateTime.UtcNow;
+
+        var newSubtotal = sale.Items
+            .Where(i => !i.IsVoided)
+            .Sum(i => i.Subtotal);
+
+        sale.Subtotal = decimal.Round(newSubtotal, 2);
+        sale.DiscountAmount = decimal.Round(sale.Subtotal * (sale.DiscountPercentage / 100m), 2);
+        sale.SurchargeAmount = decimal.Round(sale.Subtotal * (sale.SurchargePercentage / 100m), 2);
+        sale.Total = decimal.Round(sale.Subtotal - sale.DiscountAmount + sale.SurchargeAmount, 2);
+
+        if (sale.Items.All(i => i.IsVoided)) 
+        {
+            sale.Status = SaleStatus.Voided;
+            sale.VoidReason = request.VoidReason.Trim();
+            sale.VoidedAt = DateTime.UtcNow;
+            sale.VoidedByUserId = _currentUser.UserId.Value;
+        }
+
+        await _saleRepository.VoidInTransactionAsync(sale, productsToUpdate, ct);
+    }
+
+    public async Task VoidSaleAsync(VoidSaleRequest request, CancellationToken ct = default)
+    {
+        _permissionGuard.EnsurePermission(PermissionCodes.ActionVoidSale);
+
+        if (!_currentUser.IsAuthenticated || !_currentUser.UserId.HasValue)
+            throw new InvalidOperationException("An authenticated user is required.");
+
+        if (string.IsNullOrWhiteSpace(request.VoidReason))
+            throw new InvalidOperationException("A void reason is required.");
+
+        var sale = await _saleRepository.GetByIdWithDetailsAsync(request.SaleId, ct)
+            ?? throw new KeyNotFoundException("Sale not found.");
+
+        if (sale.Status == SaleStatus.Voided)
+            throw new InvalidOperationException("Sale is already voided.");
+
+        var productsToUpdate = new Dictionary<Guid, Product>();
+        var reason = request.VoidReason.Trim();
+        var now = DateTime.UtcNow;
+
+        if (sale.Status == SaleStatus.Completed)
+        {
+            foreach (var item in sale.Items.Where(i => !i.IsVoided))
+            {
+                if (!productsToUpdate.TryGetValue(item.ProductId, out var product))
+                {
+                    product = await _productRepository.GetByIdAsync(item.ProductId, ct)
+                        ?? throw new KeyNotFoundException($"Product '{item.ProductId}' was not found.");
+
+                    productsToUpdate[product.IdProduct] = product;
+                }
+
+                product.Stock = decimal.Round(product.Stock + item.Quantity, 3);
+            }
+        }
+
+        foreach (var item in sale.Items.Where(i => !i.IsVoided))
+        {
+            item.IsVoided = true;
+            item.VoidReason = reason;
+            item.VoidedAt = now;
+        }
+
+        sale.Status = SaleStatus.Voided;
+        sale.VoidReason = reason;
+        sale.VoidedAt = now;
+        sale.VoidedByUserId = _currentUser.UserId.Value;
+
+        await _saleRepository.VoidInTransactionAsync(sale, productsToUpdate.Values.ToList(), ct);
+    }
 }

@@ -21,5 +21,5 @@ public class SaleItem
     
     public bool IsVoided { get; set; }
     public string? VoidReason { get; set; }
-    public DateTime? VoidAt { get; set; }
+    public DateTime? VoidedAt { get; set; }
 }
