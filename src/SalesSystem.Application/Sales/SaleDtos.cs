@@ -47,3 +47,12 @@ public record SaleResultDto(
     DateTime CreatedAt,
     List<SaleItemResultDto> Items,
     List<SalePaymentResultDto> Payments);
+    
+public record VoidSaleRequest(
+    Guid SaleId,
+    string VoidReason);
+
+public record VoidSaleItemRequest(
+    Guid SaleId,
+    Guid SaleItemId,
+    string VoidReason);    
