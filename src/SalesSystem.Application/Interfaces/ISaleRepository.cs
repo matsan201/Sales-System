@@ -16,4 +16,6 @@ public interface ISaleRepository
     Task AddAsync(Sale sale, CancellationToken cancellationToken = default);
     Task UpdateAsync(Sale sale, CancellationToken cancellationToken = default);
     Task CompleteSaleInTransactionAsync(Sale sale, List<Product> productsToUpdate, CancellationToken cancellationToken = default);
+    Task VoidInTransactionAsync(Sale sale, List<Product> productsToUpdate, CancellationToken cancellationToken = default);
+    
 }

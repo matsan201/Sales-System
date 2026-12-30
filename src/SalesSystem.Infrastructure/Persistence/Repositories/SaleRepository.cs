@@ -83,4 +83,27 @@ public class SaleRepository : ISaleRepository
             throw;
         }
     }
+    
+    public async Task VoidInTransactionAsync(
+        Sale sale,
+        List<Product> productsToUpdate,
+        CancellationToken ct = default)
+    {
+        await using var transaction = await _context.Database.BeginTransactionAsync(ct);
+        try
+        {
+            _context.Sales.Update(sale);
+
+            if (productsToUpdate.Count > 0)
+                _context.Products.UpdateRange(productsToUpdate);
+
+            await _context.SaveChangesAsync(ct);
+            await transaction.CommitAsync(ct);
+        }
+        catch
+        {
+            await transaction.RollbackAsync(ct);
+            throw;
+        }
+    }
 }
