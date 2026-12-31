@@ -55,7 +55,10 @@
                            Foreground="#6B7280"
                            Margin="0,0,0,6" />
 
-                <Button Content="Punto de Venta" IsVisible="{Binding CanViewPos}" HorizontalAlignment="Stretch" />
+                <Button Content="Punto de Venta"
+                        Command="{Binding OpenPosCommand}"
+                        IsVisible="{Binding CanViewPos}"
+                        HorizontalAlignment="Stretch" />
                 <Button Content="Productos" IsVisible="{Binding CanViewProducts}" HorizontalAlignment="Stretch" />
                 <Button Content="Inventario" IsVisible="{Binding CanViewInventory}" HorizontalAlignment="Stretch" />
                 <Button Content="Caja" IsVisible="{Binding CanViewCashRegister}" HorizontalAlignment="Stretch" />

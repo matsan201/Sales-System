@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using SalesSystem.Application.Auth;
 using SalesSystem.Application.Exceptions;
 using SalesSystem.Application.Interfaces;
+using SalesSystem.Application.Sales;
 using SalesSystem.Domain.Constants;
 
 namespace SalesSystem.UI.ViewModels;
@@ -14,17 +15,23 @@ public partial class MainViewModel : ObservableObject
     private readonly AuthService _authService;
     private readonly PermissionGuard _permissionGuard;
     private readonly Action _onLogout;
+    private readonly BarcodeParserService _barcodeParser;
+    private readonly SaleService _saleService;
 
     public MainViewModel(
         ICurrentUserService currentUser,
         AuthService authService,
         PermissionGuard permissionGuard,
-        Action onLogout)
+        Action onLogout,
+        BarcodeParserService barcodeParser,
+        SaleService saleService)
     {
         _currentUser = currentUser;
         _authService = authService;
         _permissionGuard = permissionGuard;
         _onLogout = onLogout;
+        _barcodeParser = barcodeParser;
+        _saleService = saleService;
     }
 
     public string RoleBannerTitle => _currentUser.RoleName == "Administrator"
@@ -49,6 +56,12 @@ public partial class MainViewModel : ObservableObject
     
     [ObservableProperty]
     private ObservableObject? _currentPage;
+
+    [RelayCommand]
+    private void OpenPos()
+    {
+        CurrentPage = new PosViewModel(_barcodeParser, _saleService);
+    }
 
     [RelayCommand]
     private void TryVoidSale()

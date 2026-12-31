@@ -7,6 +7,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using SalesSystem.Application.Auth;
 using SalesSystem.Application.Interfaces;
+using SalesSystem.Application.Sales;
 using SalesSystem.Infrastructure;
 using SalesSystem.Infrastructure.Persistence;
 using SalesSystem.UI.ViewModels;
@@ -40,6 +41,7 @@ public partial class App : Avalonia.Application
         {
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
             var passwordHasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
+            
             try
             {
                 db.Database.OpenConnection();
@@ -69,14 +71,22 @@ public partial class App : Avalonia.Application
                 {
                     var currentUser = Services!.GetRequiredService<ICurrentUserService>();
                     var permissionGuard = scope.ServiceProvider.GetRequiredService<PermissionGuard>();
+                    var barcodeParser = scope.ServiceProvider.GetRequiredService<BarcodeParserService>();
+                    var saleService = scope.ServiceProvider.GetRequiredService<SaleService>();
 
                     var mainWindow = new MainWindow();
-                    mainWindow.DataContext = new MainViewModel(currentUser, authService, permissionGuard, () =>
-                    {
-                        scope.Dispose();
-                        ShowLogin();
-                        mainWindow.Close();
-                    });
+                    mainWindow.DataContext = new MainViewModel(
+                        currentUser,
+                        authService,
+                        permissionGuard,
+                        () =>
+                        {
+                            scope.Dispose();
+                            ShowLogin();
+                            mainWindow.Close();
+                        },
+                        barcodeParser,
+                        saleService);
 
                     desktop.MainWindow = mainWindow;
                     mainWindow.Show();
