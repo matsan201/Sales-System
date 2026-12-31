@@ -10,6 +10,7 @@ using SalesSystem.Application.Sales;
 using SalesSystem.Application.Users;
 using SalesSystem.Infrastructure.Persistence;
 using SalesSystem.Infrastructure.Persistence.Repositories;
+using SalesSystem.Infrastructure.Printing;
 using SalesSystem.Infrastructure.Security;
 
 namespace SalesSystem.Infrastructure;
@@ -44,6 +45,9 @@ public static class DependencyInjection
         services.AddSingleton(new BarcodeParserOptions());
         services.AddScoped<BarcodeParserService>();
         services.AddScoped<SaleService>();
+        services.AddSingleton(new ReceiptPrinterOptions());
+        services.AddScoped<ReceiptService>();
+        services.AddScoped<IReceiptPrinterService, EscPosReceiptPrinterService>();
         
         return services;
     }
