@@ -1,0 +1,262 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SalesSystem.UI.ViewModels"
+             x:Class="SalesSystem.UI.Views.PosView"
+             x:DataType="vm:PosViewModel"
+             Background="#F3F4F6"
+             FontFamily="Inter, sans-serif">
+
+    <!-- Atajos globales de la pantalla POS -->
+    <UserControl.KeyBindings>
+        <KeyBinding Gesture="F2" Command="{Binding ProcessPaymentCommand}" />
+        <KeyBinding Gesture="F4" Command="{Binding SuspendTransactionCommand}" />
+        <KeyBinding Gesture="F8" Command="{Binding VoidSelectedItemCommand}" />
+        <KeyBinding Gesture="Escape" Command="{Binding CancelSaleCommand}" />
+    </UserControl.KeyBindings>
+
+    <Grid ColumnDefinitions="3*,16,1*" Margin="24">
+
+        <!-- COLUMNA IZQUIERDA (75%): Buscador + Grilla del carrito -->
+        <Grid Grid.Column="0" RowDefinitions="Auto,16,*">
+
+            <!-- 1. Buscador / Escáner de código de barras [F1] -->
+            <Border Grid.Row="0"
+                    Background="#FFFFFF"
+                    BorderBrush="#111827"
+                    BorderThickness="1.5"
+                    CornerRadius="6"
+                    Padding="10,6">
+                <Grid ColumnDefinitions="*,8,Auto">
+                    <TextBox x:Name="BarcodeBox"
+                             Grid.Column="0"
+                             Text="{Binding BarcodeInput}"
+                             Watermark="[F1] Buscar / Escanear EAN-13 o PLU balanza..."
+                             BorderThickness="0"
+                             Background="Transparent"
+                             FontSize="14"
+                             VerticalContentAlignment="Center" />
+
+                    <Button Grid.Column="2"
+                            Content="ENTER"
+                            Command="{Binding ScanOrSearchCommand}"
+                            IsDefault="True"
+                            FontFamily="Source Code Pro, monospace"
+                            FontSize="12"
+                            FontWeight="SemiBold"
+                            Background="#F9FAFB"
+                            Foreground="#111827"
+                            BorderBrush="#9CA3AF"
+                            BorderThickness="1"
+                            CornerRadius="4"
+                            Padding="14,6"
+                            Cursor="Hand" />
+                </Grid>
+            </Border>
+
+            <!-- 2. Grilla del carrito -->
+            <Border Grid.Row="2"
+                    Background="#FFFFFF"
+                    BorderBrush="#D1D5DB"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    ClipToBounds="True">
+                <Grid RowDefinitions="*,Auto">
+                    <DataGrid Grid.Row="0"
+                              ItemsSource="{Binding CartItems}"
+                              SelectedItem="{Binding SelectedItem}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              GridLinesVisibility="Horizontal"
+                              BorderThickness="0"
+                              Background="#FFFFFF">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="CÓDIGO"
+                                                Binding="{Binding Code}"
+                                                Width="120" />
+                            <DataGridTextColumn Header="DESCRIPCIÓN"
+                                                Binding="{Binding Description}"
+                                                Width="*" />
+                            <DataGridTextColumn Header="CANT/KG"
+                                                Binding="{Binding Quantity, StringFormat='{}{0:0.###}'}"
+                                                Width="100" />
+                            <DataGridTextColumn Header="P.UNIT"
+                                                Binding="{Binding UnitPrice, StringFormat='${0:N0}'}"
+                                                Width="110" />
+                            <DataGridTextColumn Header="SUBTOTAL"
+                                                Binding="{Binding Subtotal, StringFormat='${0:N0}'}"
+                                                Width="120" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <!-- Estado / feedback inferior -->
+                    <Border Grid.Row="1"
+                            Background="#F9FAFB"
+                            BorderBrush="#E5E7EB"
+                            BorderThickness="0,1,0,0"
+                            Padding="16,10">
+                        <TextBlock Text="{Binding StatusMessage}"
+                                   FontFamily="Source Code Pro, monospace"
+                                   FontSize="12"
+                                   Foreground="{Binding HasError, Converter={x:Null}}"
+                                   Opacity="0.85" />
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- COLUMNA DERECHA (25%): Total + Deptos. Rápidos + Acciones -->
+        <Grid Grid.Column="2" RowDefinitions="Auto,*,Auto">
+
+            <!-- Parte superior: Total + Deptos. Rápidos -->
+            <StackPanel Grid.Row="0" Spacing="16">
+
+                <!-- Tarjeta TOTAL A PAGAR -->
+                <Border Background="#FFFFFF"
+                        BorderBrush="#111827"
+                        BorderThickness="1.5"
+                        CornerRadius="6"
+                        Padding="20,18">
+                    <StackPanel Spacing="4" HorizontalAlignment="Right">
+                        <TextBlock Text="TOTAL A PAGAR"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Foreground="#4B5563"
+                                   HorizontalAlignment="Right" />
+                        <TextBlock Text="{Binding TotalToPay, StringFormat='${0:N0}'}"
+                                   FontFamily="Source Code Pro, monospace"
+                                   FontSize="34"
+                                   FontWeight="Bold"
+                                   Foreground="#111827"
+                                   HorizontalAlignment="Right" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Tarjeta Deptos. Rápidos (2x2) -->
+                <Border Background="#FFFFFF"
+                        BorderBrush="#D1D5DB"
+                        BorderThickness="1"
+                        CornerRadius="6"
+                        Padding="14">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Deptos. Rápidos"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Foreground="#4B5563" />
+
+                        <Grid RowDefinitions="Auto,8,Auto" ColumnDefinitions="*,8,*">
+                            <Button Grid.Row="0" Grid.Column="0"
+                                    Content="Almacén"
+                                    Command="{Binding QuickDepartmentCommand}"
+                                    CommandParameter="Almacén"
+                                    HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Center"
+                                    Background="#FFFFFF"
+                                    BorderBrush="#D1D5DB"
+                                    BorderThickness="1"
+                                    CornerRadius="6"
+                                    Padding="8,10"
+                                    FontWeight="SemiBold" />
+
+                            <Button Grid.Row="0" Grid.Column="2"
+                                    Content="Bebidas"
+                                    Command="{Binding QuickDepartmentCommand}"
+                                    CommandParameter="Bebidas"
+                                    HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Center"
+                                    Background="#FFFFFF"
+                                    BorderBrush="#D1D5DB"
+                                    BorderThickness="1"
+                                    CornerRadius="6"
+                                    Padding="8,10"
+                                    FontWeight="SemiBold" />
+
+                            <Button Grid.Row="2" Grid.Column="0"
+                                    Content="Panadería"
+                                    Command="{Binding QuickDepartmentCommand}"
+                                    CommandParameter="Panadería"
+                                    HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Center"
+                                    Background="#FFFFFF"
+                                    BorderBrush="#D1D5DB"
+                                    BorderThickness="1"
+                                    CornerRadius="6"
+                                    Padding="8,10"
+                                    FontWeight="SemiBold" />
+
+                            <Button Grid.Row="2" Grid.Column="2"
+                                    Content="Fiambres"
+                                    Command="{Binding QuickDepartmentCommand}"
+                                    CommandParameter="Fiambres"
+                                    HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Center"
+                                    Background="#FFFFFF"
+                                    BorderBrush="#D1D5DB"
+                                    BorderThickness="1"
+                                    CornerRadius="6"
+                                    Padding="8,10"
+                                    FontWeight="SemiBold" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- Parte inferior: 4 botones de acción -->
+            <StackPanel Grid.Row="2" Spacing="8">
+                <Button Content="[F2] COBRAR"
+                        Command="{Binding ProcessPaymentCommand}"
+                        Background="#111827"
+                        Foreground="#FFFFFF"
+                        CornerRadius="6"
+                        Padding="16,14"
+                        FontSize="15"
+                        FontWeight="Bold"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center"
+                        Cursor="Hand" />
+
+                <Button Content="[F4] Suspender"
+                        Command="{Binding SuspendTransactionCommand}"
+                        Background="#FFFFFF"
+                        Foreground="#111827"
+                        BorderBrush="#D1D5DB"
+                        BorderThickness="1"
+                        CornerRadius="6"
+                        Padding="12,10"
+                        FontSize="13"
+                        FontWeight="SemiBold"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center"
+                        Cursor="Hand" />
+
+                <Button Content="[F8] Anular ítem"
+                        Command="{Binding VoidSelectedItemCommand}"
+                        Background="#FFFFFF"
+                        Foreground="#111827"
+                        BorderBrush="#D1D5DB"
+                        BorderThickness="1"
+                        CornerRadius="6"
+                        Padding="12,10"
+                        FontSize="13"
+                        FontWeight="SemiBold"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center"
+                        Cursor="Hand" />
+
+                <Button Content="[ESC] Cancelar"
+                        Command="{Binding CancelSaleCommand}"
+                        Background="#FFFFFF"
+                        Foreground="#DC2626"
+                        BorderBrush="#D1D5DB"
+                        BorderThickness="1"
+                        CornerRadius="6"
+                        Padding="12,10"
+                        FontSize="13"
+                        FontWeight="SemiBold"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center"
+                        Cursor="Hand" />
+            </StackPanel>
+        </Grid>
+
+    </Grid>
+</UserControl>

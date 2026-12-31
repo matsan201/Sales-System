@@ -24,7 +24,7 @@ public class SaleItemConfiguration : IEntityTypeConfiguration<SaleItem>
         
         builder.Property(i =>i.IsVoided).HasColumnName("IsVoided").IsRequired().HasDefaultValue(false);
         builder.Property(i => i.VoidReason).HasColumnName("VoidReason").HasMaxLength(300);
-        builder.Property(i => i.VoidAt).HasColumnName("VoidAt");
+        builder.Property(i => i.VoidedAt).HasColumnName("VoidedAt");
         
         builder.HasOne(i => i.Sale)
             .WithMany(s => s.Items)
